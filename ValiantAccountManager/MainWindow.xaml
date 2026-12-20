@@ -1,0 +1,786 @@
+<Window x:Class="ValiantAccountManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:local="clr-namespace:ValiantAccountManager"
+        Title="Valiant Account Manager" Width="1220" Height="740" MinWidth="1040" MinHeight="560"
+        WindowStyle="None" Background="#0A0A0A" Foreground="#EDEDED"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="52" GlassFrameThickness="0" ResizeBorderThickness="6"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="B2V"/>
+        <local:IndexMatchConverter x:Key="Idx"/>
+
+        <!-- Buttons -->
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="#151515"/>
+            <Setter Property="BorderBrush" Value="#262626"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#EDEDED"/>
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.8"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#EDEDED"/>
+            <Setter Property="BorderBrush" Value="#EDEDED"/>
+            <Setter Property="Foreground" Value="#0A0A0A"/>
+        </Style>
+        <Style x:Key="Ghost" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <!-- Window caption buttons -->
+        <Style x:Key="Caption" TargetType="Button">
+            <Setter Property="Width" Value="46"/>
+            <Setter Property="Height" Value="52"/>
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Foreground" Value="#A0A0A0"/>
+            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#1E1E1E"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CaptionClose" TargetType="Button" BasedOn="{StaticResource Caption}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#C42B1C"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Island navigation pill: the checked item turns white and shows its label -->
+        <Style x:Key="Nav" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#9A9A9A"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="15" Padding="13,6" Margin="1,0">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#1E1E1E"/></Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#EDEDED"/>
+                                <Setter Property="Foreground" Value="#0A0A0A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="NavLabel" TargetType="TextBlock">
+            <Setter Property="Visibility" Value="Collapsed"/>
+            <Setter Property="Margin" Value="7,0,0,0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsChecked, RelativeSource={RelativeSource AncestorType=RadioButton}}" Value="True">
+                    <Setter Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Glyph" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Detailed / Compact segmented control -->
+        <Style x:Key="Seg" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="#9A9A9A"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="12,5">
+                            <ContentPresenter HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2A2A2A"/>
+                                <Setter Property="Foreground" Value="#EDEDED"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Thin usage meter -->
+        <Style x:Key="Meter" TargetType="ProgressBar">
+            <Setter Property="Height" Value="3"/>
+            <Setter Property="Minimum" Value="0"/>
+            <Setter Property="Maximum" Value="100"/>
+            <Setter Property="Background" Value="#262626"/>
+            <Setter Property="Foreground" Value="#E6E6E6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border Background="{TemplateBinding Background}" CornerRadius="2"/>
+                            <Border x:Name="PART_Track">
+                                <Border x:Name="PART_Indicator" HorizontalAlignment="Left" Background="{TemplateBinding Foreground}" CornerRadius="2"/>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Toggle switch -->
+        <Style x:Key="Switch" TargetType="ToggleButton">
+            <Setter Property="Width" Value="38"/>
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="shell:WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Grid>
+                            <Border x:Name="Track" CornerRadius="11" Background="#2A2A2A"/>
+                            <Ellipse x:Name="Thumb" Width="16" Height="16" Fill="#9A9A9A" HorizontalAlignment="Left" Margin="3,0,0,0"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="#EDEDED"/>
+                                <Setter TargetName="Thumb" Property="Fill" Value="#111111"/>
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.5"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Chip" TargetType="Border">
+            <Setter Property="Background" Value="#181818"/>
+            <Setter Property="BorderBrush" Value="#262626"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="9"/>
+            <Setter Property="Padding" Value="8,2"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+        </Style>
+
+        <!-- Inputs -->
+        <Style TargetType="TextBox">
+            <Setter Property="Background" Value="#0F0F0F"/>
+            <Setter Property="Foreground" Value="#EDEDED"/>
+            <Setter Property="CaretBrush" Value="#EDEDED"/>
+            <Setter Property="BorderBrush" Value="#262626"/>
+            <Setter Property="Padding" Value="9,7"/>
+        </Style>
+        <Style TargetType="CheckBox"><Setter Property="Foreground" Value="#EDEDED"/></Style>
+        <Style TargetType="RadioButton"><Setter Property="Foreground" Value="#EDEDED"/><Setter Property="Margin" Value="0,4"/></Style>
+
+        <!-- Dark context menu -->
+        <Style TargetType="ContextMenu">
+            <Setter Property="HasDropShadow" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="#141414" BorderBrush="#2A2A2A" BorderThickness="1" CornerRadius="10" Padding="4">
+                            <StackPanel IsItemsHost="True"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="MenuItem">
+            <Setter Property="Foreground" Value="#EDEDED"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="8,7,14,7">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="20"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="Chk" Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="11"
+                                           Visibility="Hidden" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                <ContentPresenter Grid.Column="1" ContentSource="Header"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="Chk" Property="Visibility" Value="Visible"/></Trigger>
+                            <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Bd" Property="Background" Value="#242424"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Border Height="1" Background="#2A2A2A" Margin="6,4"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="Root">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="52"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ============ Title bar with the island ============ -->
+        <Grid Grid.Row="0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
+                <Border Width="22" Height="22" CornerRadius="7" Background="#EDEDED">
+                    <TextBlock Text="V" Foreground="#0A0A0A" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Text="Valiant Account Manager" FontWeight="SemiBold" Margin="10,0,16,0" VerticalAlignment="Center"/>
+                <Ellipse Width="6" Height="6" Fill="#3DD68C" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding RunningCount}" Margin="6,0,0,0" Opacity="0.7" FontSize="12" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="#141414" BorderBrush="#232323"
+                    BorderThickness="1" CornerRadius="19" Padding="4"
+                    shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource Nav}" Tag="Home" IsChecked="True" GroupName="nav" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE80F;"/>
+                            <TextBlock Style="{StaticResource NavLabel}" Text="Home"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource Nav}" Tag="Launch" GroupName="nav" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE768;"/>
+                            <TextBlock Style="{StaticResource NavLabel}" Text="Launch"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource Nav}" Tag="Accounts" GroupName="nav" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE77B;"/>
+                            <TextBlock Style="{StaticResource NavLabel}" Text="Accounts"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource Nav}" Tag="Settings" GroupName="nav" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE713;"/>
+                            <TextBlock Style="{StaticResource NavLabel}" Text="Settings"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Style="{StaticResource Nav}" Tag="Log" GroupName="nav" Checked="Nav_Checked">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE756;"/>
+                            <TextBlock Style="{StaticResource NavLabel}" Text="Debug"/>
+                        </StackPanel>
+                    </RadioButton>
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource Caption}" Content="&#xE921;" Click="Min_Click"/>
+                <Button Style="{StaticResource Caption}" Content="&#xE922;" Click="Max_Click"/>
+                <Button Style="{StaticResource CaptionClose}" Content="&#xE8BB;" Click="Close_Click"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- ============ Pages ============ -->
+        <Grid Grid.Row="1" Margin="22,4,22,18">
+
+            <!-- HOME -->
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Page}" Value="Home"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" HorizontalAlignment="Left" Background="#EDEDED" CornerRadius="14" Padding="14,5" Margin="0,0,0,18">
+                    <TextBlock Text="Overview" Foreground="#0A0A0A" FontWeight="SemiBold" FontSize="12"/>
+                </Border>
+
+                <Grid Grid.Row="1" Margin="0,0,0,18">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding HomeTitle}" FontSize="22" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding HomeSubtitle}" Opacity="0.6" FontSize="12" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+
+                    <!-- stats pill -->
+                    <Border Grid.Column="1" Background="#121212" BorderBrush="#1E1E1E" BorderThickness="1" CornerRadius="20" Padding="12,6">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Style="{StaticResource Chip}" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7" Fill="{Binding LoadColor}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding LoadLabel}" FontSize="11" Margin="6,0,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <StackPanel Orientation="Horizontal" Margin="8,0" VerticalAlignment="Center" ToolTip="CPU used by your Roblox clients">
+                                <TextBlock Text="CPU" Opacity="0.6" FontSize="11"/>
+                                <ProgressBar Style="{StaticResource Meter}" Width="36" Margin="8,0" Value="{Binding ClientsCpu, Mode=OneWay}"/>
+                                <TextBlock Text="{Binding ClientsCpu, StringFormat={}{0:0}%}" FontSize="11" Width="30"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="8,0" VerticalAlignment="Center" ToolTip="Memory used by your Roblox clients, as a share of this PC's RAM">
+                                <TextBlock Text="Memory" Opacity="0.6" FontSize="11"/>
+                                <ProgressBar Style="{StaticResource Meter}" Width="36" Margin="8,0" Value="{Binding ClientsMemPercent, Mode=OneWay}"/>
+                                <TextBlock Text="{Binding ClientsMemPercent, StringFormat={}{0:0}%}" FontSize="11" Width="30"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="8,0" VerticalAlignment="Center" ToolTip="Live pictures of each client (only drawn while this tab is open)">
+                                <TextBlock Text="Previews" Opacity="0.6" FontSize="11" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <ToggleButton Style="{StaticResource Switch}" IsChecked="{Binding PreviewsEnabled, Mode=TwoWay}"/>
+                            </StackPanel>
+                            <Border Background="#0D0D0D" CornerRadius="10" Padding="2" Margin="8,0" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource Seg}" Content="Detailed" Tag="detailed" IsChecked="True" GroupName="view" Checked="View_Checked"/>
+                                    <RadioButton Style="{StaticResource Seg}" Content="Compact" Tag="compact" GroupName="view" Checked="View_Checked"/>
+                                </StackPanel>
+                            </Border>
+                            <Button Style="{StaticResource Ghost}" Click="More_Click" Tag="{Binding}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE80A;" FontSize="12"/>
+                                    <TextBlock Text="Layout" Margin="7,0,0,0"/>
+                                    <TextBlock Style="{StaticResource Glyph}" Text="&#xE70D;" FontSize="9" Margin="7,0,0,0"/>
+                                </StackPanel>
+                                <Button.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Grid" CommandParameter="Grid"
+                                                  Command="{Binding PlacementTarget.Tag.ApplyLayoutCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                        <MenuItem Header="Side by side (columns)" CommandParameter="Columns"
+                                                  Command="{Binding PlacementTarget.Tag.ApplyLayoutCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                        <MenuItem Header="Stacked (rows)" CommandParameter="Rows"
+                                                  Command="{Binding PlacementTarget.Tag.ApplyLayoutCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                        <MenuItem Header="Cascade" CommandParameter="Cascade"
+                                                  Command="{Binding PlacementTarget.Tag.ApplyLayoutCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                        <MenuItem Header="Focus (one big, rest on the side)" CommandParameter="Focus"
+                                                  Command="{Binding PlacementTarget.Tag.ApplyLayoutCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                        <MenuItem Header="Tiny strip (bottom edge)" CommandParameter="TinyStrip"
+                                                  Command="{Binding PlacementTarget.Tag.ApplyLayoutCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                        <Separator/>
+                                        <MenuItem Header="Restore all"
+                                                  Command="{Binding PlacementTarget.Tag.RestoreAllCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                        <MenuItem Header="Minimize all"
+                                                  Command="{Binding PlacementTarget.Tag.MinimizeAllCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                        <Separator/>
+                                        <MenuItem Header="Include MAIN account" IsCheckable="True"
+                                                  IsChecked="{Binding PlacementTarget.Tag.IncludeMain, Mode=TwoWay, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </Button>
+                            </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Grid Grid.Row="2">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Running}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Width="232" Margin="0,0,12,12" Background="#0F0F0F" BorderBrush="#1E1E1E"
+                                            BorderThickness="1" CornerRadius="14" Padding="8">
+                                        <StackPanel>
+                                            <!-- live preview of the client window -->
+                                            <Border Height="120" CornerRadius="8">
+                                                <Border.Background>
+                                                    <ImageBrush ImageSource="{Binding PreviewImage}" Stretch="UniformToFill"/>
+                                                </Border.Background>
+                                                <TextBlock Text="{Binding PreviewNote}" Opacity="0.55" FontSize="11"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding PreviewImage}" Value="{x:Null}">
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+
+                                            <Grid Margin="4,10,4,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid Width="28" Height="28" Margin="0,0,8,0" VerticalAlignment="Top"
+                                                      Visibility="{Binding DataContext.IsDetailed, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource B2V}}">
+                                                    <Ellipse Fill="#2A2A2A"/>
+                                                    <TextBlock Text="{Binding Initial, Mode=OneWay}" FontSize="12" FontWeight="SemiBold"
+                                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <Ellipse><Ellipse.Fill><ImageBrush ImageSource="{Binding AvatarUrl}" Stretch="UniformToFill"/></Ellipse.Fill></Ellipse>
+                                                </Grid>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding Username}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                    <TextBlock FontSize="11" Opacity="0.55" TextTrimming="CharacterEllipsis"
+                                                               Visibility="{Binding DataContext.IsDetailed, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource B2V}}">
+                                                        <Run Text="{Binding Activity, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Uptime, Mode=OneWay}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <!-- details: hidden in Compact view -->
+                                            <StackPanel Margin="4,8,4,0"
+                                                        Visibility="{Binding DataContext.IsDetailed, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource B2V}}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Border Style="{StaticResource Chip}"
+                                                            Visibility="{Binding IsMain, Converter={StaticResource B2V}}">
+                                                        <TextBlock Text="MAIN" FontSize="10.5"/>
+                                                    </Border>
+                                                    <Border Style="{StaticResource Chip}">
+                                                        <TextBlock FontSize="10.5"><Run Text="PID "/><Run Text="{Binding Pid, Mode=OneWay}"/></TextBlock>
+                                                    </Border>
+                                                </StackPanel>
+
+                                                <Grid Margin="0,8,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="54"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="56"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto"/>
+                                                        <RowDefinition Height="Auto"/>
+                                                    </Grid.RowDefinitions>
+                                                    <TextBlock Grid.Row="0" Text="CPU" FontSize="11" Opacity="0.6"/>
+                                                    <ProgressBar Grid.Row="0" Grid.Column="1" Style="{StaticResource Meter}" Margin="6,0"
+                                                                 Value="{Binding CpuPercent, Mode=OneWay}"/>
+                                                    <TextBlock Grid.Row="0" Grid.Column="2" FontSize="11" HorizontalAlignment="Right"
+                                                               Text="{Binding CpuPercent, StringFormat={}{0:0.#}%}"/>
+                                                    <TextBlock Grid.Row="1" Text="Memory" FontSize="11" Opacity="0.6" Margin="0,6,0,0"/>
+                                                    <ProgressBar Grid.Row="1" Grid.Column="1" Style="{StaticResource Meter}" Margin="6,6,6,0"
+                                                                 Value="{Binding MemoryPercent, Mode=OneWay}"/>
+                                                    <TextBlock Grid.Row="1" Grid.Column="2" FontSize="11" HorizontalAlignment="Right" Margin="0,6,0,0"
+                                                               Text="{Binding MemoryMb, StringFormat={}{0:0} MB}"/>
+                                                </Grid>
+
+                                                <Grid Margin="0,10,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Button Grid.Column="0" Margin="0,0,6,0" Padding="8,6"
+                                                            Command="{Binding DataContext.ShowClientCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE7B3;" FontSize="11"/>
+                                                            <TextBlock Text="Show" Margin="7,0,0,0" FontSize="12"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <Button Grid.Column="1" Margin="0,0,6,0" Padding="8,6"
+                                                            Command="{Binding DataContext.MinimizeClientCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Style="{StaticResource Glyph}" Text="&#xE921;" FontSize="10"/>
+                                                            <TextBlock Text="Minimize" Margin="7,0,0,0" FontSize="12"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                    <Button Grid.Column="2" Padding="9,6" Click="More_Click"
+                                                            Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
+                                                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE712;" FontSize="12"/>
+                                                        <Button.ContextMenu>
+                                                            <ContextMenu>
+                                                                <MenuItem Header="Set / clear MAIN"
+                                                                          Command="{Binding PlacementTarget.Tag.ToggleMainCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                                          CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                                                <MenuItem Header="Close client"
+                                                                          Command="{Binding PlacementTarget.Tag.CloseClientCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                                          CommandParameter="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                                            </ContextMenu>
+                                                        </Button.ContextMenu>
+                                                    </Button>
+                                                </Grid>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <TextBlock Text="Nothing is running yet." Opacity="0.4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding RunningCount}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </Grid>
+
+            <!-- LAUNCH -->
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Page}" Value="Launch"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Background="#0F0F0F" BorderBrush="#1E1E1E" BorderThickness="1" CornerRadius="14" Padding="22"
+                            HorizontalAlignment="Left" VerticalAlignment="Top" Width="500">
+                        <StackPanel>
+                            <TextBlock Text="Launch" FontSize="20" FontWeight="SemiBold"/>
+                            <TextBlock Text="Tick accounts on the Accounts tab, then launch them here. Launch all starts every account except MAIN, unless you tick MAIN too."
+                                       TextWrapping="Wrap" Opacity="0.55" FontSize="12" Margin="0,4,0,16"/>
+
+                            <TextBlock Text="Join target" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <RadioButton Content="Game (place ID)" GroupName="mode"
+                                         IsChecked="{Binding ModeIndex, Converter={StaticResource Idx}, ConverterParameter=0, Mode=TwoWay}"/>
+                            <RadioButton Content="Private server (link or code)" GroupName="mode"
+                                         IsChecked="{Binding ModeIndex, Converter={StaticResource Idx}, ConverterParameter=1, Mode=TwoWay}"/>
+                            <RadioButton Content="Player (username)" GroupName="mode"
+                                         IsChecked="{Binding ModeIndex, Converter={StaticResource Idx}, ConverterParameter=2, Mode=TwoWay}"/>
+                            <RadioButton Content="Specific server (job ID)" GroupName="mode"
+                                         IsChecked="{Binding ModeIndex, Converter={StaticResource Idx}, ConverterParameter=3, Mode=TwoWay}"/>
+
+                            <TextBlock Text="Place / game ID (optional for a full private server link)" Margin="0,14,0,4" Opacity="0.7"/>
+                            <TextBox Text="{Binding PlaceId, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="Private server link / code, username, or job ID" Margin="0,10,0,4" Opacity="0.7"/>
+                            <TextBox Text="{Binding TargetValue, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="{Binding TargetHint}" TextWrapping="Wrap" Opacity="0.55" FontSize="11" Margin="0,6,0,0"/>
+
+                            <CheckBox Content="Put each account in a different public server (Game mode)" Margin="0,14,0,0"
+                                      IsChecked="{Binding SpreadServers, Mode=TwoWay}"/>
+
+                            <TextBlock Text="Delay between launches (seconds)" Margin="0,14,0,4" Opacity="0.7"/>
+                            <TextBox Text="{Binding StaggerText, UpdateSourceTrigger=PropertyChanged}" Width="80" HorizontalAlignment="Left"/>
+
+                            <WrapPanel Margin="0,20,0,0">
+                                <Button Style="{StaticResource Primary}" Content="Launch selected" Command="{Binding LaunchSelectedCommand}" Margin="0,0,8,0"/>
+                                <Button Content="Launch all" Command="{Binding LaunchAllCommand}" Margin="0,0,8,0"/>
+                                <Button Content="Stop" Command="{Binding StopCommand}"/>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding MultiInstanceStatus}" TextWrapping="Wrap" FontSize="12" Opacity="0.7" Margin="0,16,0,0"/>
+
+                            <Border Height="1" Background="#1E1E1E" Margin="0,18,0,14"/>
+                            <TextBlock Text="Saved targets" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding TargetName, UpdateSourceTrigger=PropertyChanged}" ToolTip="Name for the target above (optional)"/>
+                                <Button Grid.Column="1" Content="Save current target" Margin="8,0,0,0" Command="{Binding SaveTargetCommand}"/>
+                            </Grid>
+                            <ItemsControl ItemsSource="{Binding SavedTargets}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Chip}" Padding="2" Margin="0,0,6,6">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Button Style="{StaticResource Ghost}" Content="{Binding Name}" Padding="8,3"
+                                                        Command="{Binding DataContext.UseTargetCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}"/>
+                                                <Button Style="{StaticResource Ghost}" Content="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="9" Padding="6,3"
+                                                        Command="{Binding DataContext.DeleteTargetCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                        CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- ACCOUNTS -->
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Page}" Value="Accounts"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <WrapPanel Margin="0,0,0,12">
+                    <Button Style="{StaticResource Primary}" Content="+ Add account" Command="{Binding AddAccountCommand}" Margin="0,0,8,8"/>
+                    <Button Content="Select all / none" Command="{Binding ToggleSelectAllCommand}" Margin="0,0,8,8"/>
+                    <Button Content="Close selected" Command="{Binding CloseSelectedCommand}" Margin="0,0,8,8"/>
+                    <Button Content="Remove selected" Command="{Binding RemoveSelectedCommand}" Margin="0,0,8,8"/>
+                </WrapPanel>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Accounts}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#0F0F0F" BorderBrush="#1E1E1E" BorderThickness="1" CornerRadius="12"
+                                        Padding="14,10" Margin="0,0,0,8" MaxWidth="760" HorizontalAlignment="Left">
+                                    <Grid Width="700">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="200"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox Grid.Column="0" IsChecked="{Binding Selected, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Grid Width="30" Height="30" Margin="0,0,10,0">
+                                                <Ellipse Fill="#2A2A2A"/>
+                                                <TextBlock Text="{Binding Initial, Mode=OneWay}" FontWeight="SemiBold"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                <Ellipse><Ellipse.Fill><ImageBrush ImageSource="{Binding AvatarUrl}" Stretch="UniformToFill"/></Ellipse.Fill></Ellipse>
+                                            </Grid>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Username}" FontWeight="SemiBold"/>
+                                                <TextBlock Text="{Binding UserId}" Opacity="0.45" FontSize="11"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Content="MAIN" Padding="10,4" Margin="0,0,14,0" FontSize="11"
+                                                Command="{Binding DataContext.ToggleMainCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                ToolTip="The account you play on. Skipped by Launch all (unless ticked), Close all, and layouts (unless included).">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                                    <Setter Property="Opacity" Value="0.5"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsMain}" Value="True">
+                                                            <Setter Property="Opacity" Value="1"/>
+                                                            <Setter Property="Background" Value="#EDEDED"/>
+                                                            <Setter Property="Foreground" Value="#0A0A0A"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                        <TextBlock Grid.Column="3" Text="{Binding Status}" VerticalAlignment="Center" Opacity="0.75"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- SETTINGS -->
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Page}" Value="Settings"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Width="500" HorizontalAlignment="Left">
+                        <TextBlock Text="Settings" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,14"/>
+
+                        <Border Background="#0F0F0F" BorderBrush="#1E1E1E" BorderThickness="1" CornerRadius="14" Padding="20" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Rejoin and alerts" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                <CheckBox Content="Auto-rejoin clients that close or crash (up to 5 tries)"
+                                          IsChecked="{Binding AutoRejoin, Mode=TwoWay}"/>
+                                <TextBlock Text="Discord webhook URL" Margin="0,14,0,4" Opacity="0.7"/>
+                                <TextBox Text="{Binding DiscordWebhook, UpdateSourceTrigger=LostFocus}"/>
+                                <TextBlock Text="Your Discord user ID (to get @pinged)" Margin="0,10,0,4" Opacity="0.7"/>
+                                <TextBox Text="{Binding DiscordUserId, UpdateSourceTrigger=LostFocus}"/>
+                                <TextBlock Text="You get a message when a client closes or crashes. Only the account name is sent, never cookies."
+                                           TextWrapping="Wrap" Opacity="0.55" FontSize="11" Margin="0,6,0,0"/>
+                                <Button Content="Send test message" Command="{Binding TestDiscordCommand}" HorizontalAlignment="Left" Margin="0,12,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#0F0F0F" BorderBrush="#1E1E1E" BorderThickness="1" CornerRadius="14" Padding="20">
+                            <StackPanel>
+                                <TextBlock Text="Windows" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                <CheckBox Content="Include the MAIN account in layouts, Minimize all and Restore all"
+                                          IsChecked="{Binding IncludeMain, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- DEBUG / LOG -->
+            <Grid>
+                <Grid.Style>
+                    <Style TargetType="Grid">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Page}" Value="Log"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Grid.Style>
+                <TextBox IsReadOnly="True" Text="{Binding Log, Mode=OneWay}" FontFamily="Consolas" FontSize="12"
+                         TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" TextChanged="Log_TextChanged"/>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>
